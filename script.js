@@ -53,16 +53,13 @@ function showStep(stepNumber) {
 
     currentStep = stepNumber;
 
-    // Hide all sections
     steps.forEach((step) => {
         step.classList.remove("active-content");
     });
 
-    // Show selected section
     document.getElementById(`step-${stepNumber}`)
         .classList.add("active-content");
 
-    // Update sidebar
     sidebarSteps.forEach((step) => {
         step.classList.remove("active");
 
