@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -6,28 +7,31 @@
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #eef5ff;
+    background: #eef5ff;
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 20px;
 }
 
 .main-container {
     display: flex;
-    background-color: white;
-    width: 850px;
-    min-height: 550px;
+    width: 900px;
+    min-height: 570px;
+    background: white;
     padding: 15px;
     border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
 }
 
 .sidebar {
     width: 30%;
-    background-color: #483eff;
-    padding: 30px 20px;
-    border-radius: 10px;
+    padding: 35px 25px;
+    background: #483eff;
     color: white;
+    border-radius: 10px;
+    background-image: radial-gradient(circle at 90% 10%, #6258ff, transparent 40%);
 }
 
 .step {
@@ -38,37 +42,56 @@ body {
 }
 
 .step span {
+    width: 36px;
+    height: 36px;
     border: 1px solid white;
     border-radius: 50%;
-    width: 35px;
-    height: 35px;
     display: flex;
     justify-content: center;
     align-items: center;
+    font-weight: bold;
+}
+
+.step.active span {
+    background: #bee2fb;
+    color: #02295a;
+    border-color: #bee2fb;
 }
 
 .step p {
-    font-size: 12px;
+    font-size: 11px;
+    color: #d6d5ff;
     margin-bottom: 5px;
 }
 
 .step h3 {
     font-size: 13px;
+    letter-spacing: 1px;
 }
 
 .form-container {
     width: 70%;
-    padding: 40px;
+    padding: 35px 55px;
+}
+
+.form-content {
+    display: none;
+}
+
+.form-content.active-content {
+    display: block;
 }
 
 .form-content h1 {
     color: #02295a;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    font-size: 30px;
 }
 
-.form-content > p {
+.description {
     color: #9699ab;
     margin-bottom: 30px;
+    line-height: 1.5;
 }
 
 .form-group {
@@ -77,29 +100,382 @@ body {
 
 .form-group label {
     display: block;
-    margin-bottom: 8px;
     color: #02295a;
+    margin-bottom: 8px;
+    font-size: 14px;
 }
 
 .form-group input {
     width: 100%;
-    padding: 12px;
+    padding: 13px;
     border: 1px solid #d6d9e6;
     border-radius: 6px;
+    outline: none;
     font-size: 15px;
+}
+
+.form-group input:focus {
+    border-color: #483eff;
+}
+
+.form-group input.invalid {
+    border-color: #ed3548;
+}
+
+.error {
+    display: block;
+    color: #ed3548;
+    font-size: 12px;
+    margin-top: 5px;
+    min-height: 14px;
 }
 
 .form-buttons {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
     margin-top: 35px;
 }
 
-#next-button {
-    background-color: #02295a;
-    color: white;
-    border: none;
-    padding: 12px 22px;
-    border-radius: 6px;
+button {
     cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 13px 22px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#next-button,
+#plan-next-button,
+#addon-next-button {
+    background: #02295a;
+    color: white;
+}
+
+#confirm-button {
+    background: #483eff;
+    color: white;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+.back-button {
+    background: transparent;
+    color: #9699ab;
+}
+
+.back-button:hover {
+    color: #02295a;
+}
+
+.plans {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.plan_card {
+    border: 1px solid #d6d9e6;
+    padding: 18px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    min-height: 160px;
+}
+
+.plan_card:hover,
+.plan_card.selected {
+    border-color: #483eff;
+    background: #f8f9ff;
+}
+
+.plan_card h3 {
+    color: #02295a;
+    margin: 30px 0 8px;
+    font-size: 15px;
+}
+
+.plan-price {
+    color: #9699ab;
+    font-size: 13px;
+}
+
+.plan-icon {
+    font-size: 25px;
+}
+
+.yearly-benefit {
+    display: none;
+    color: #02295a;
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+.billing-toggle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    background: #f8f9fe;
+    padding: 15px;
+    margin-top: 25px;
+    border-radius: 7px;
+    color: #9699ab;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.selected-label {
+    color: #02295a;
+}
+
+.switch {
+    position: relative;
+    width: 42px;
+    height: 22px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    background: #02295a;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 14px;
+    width: 14px;
+    left: 4px;
+    bottom: 4px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.switch input:checked + .slider::before {
+    transform: translateX(20px);
+}
+
+.addons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.addon_card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    border: 1px solid #d6d9e6;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.addon_card:hover,
+.addon_card.selected {
+    border-color: #483eff;
+    background: #f8f9ff;
+}
+
+.addon-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: #483eff;
+    cursor: pointer;
+}
+
+.addon-info {
+    flex: 1;
+}
+
+.addon-info h3 {
+    color: #02295a;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.addon-info p {
+    color: #9699ab;
+    font-size: 12px;
+}
+
+.addon-price {
+    color: #483eff;
+    font-size: 12px;
+}
+
+.summary-box {
+    background: #f8f9fe;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.summary-plan {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #d6d9e6;
+}
+
+.summary-plan h3 {
+    color: #02295a;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.summary-plan button {
+    padding: 0;
+    background: none;
+    color: #9699ab;
+    text-decoration: underline;
+    font-size: 12px;
+}
+
+.summary-plan strong {
+    color: #02295a;
+}
+
+.summary-addon {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    color: #9699ab;
+    font-size: 13px;
+}
+
+.summary-addon strong {
+    color: #02295a;
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 0 0;
+    color: #9699ab;
+    font-size: 13px;
+}
+
+.summary-total strong {
+    color: #483eff;
+    font-size: 20px;
+}
+
+.thank-you {
+    text-align: center;
+    padding: 90px 10px;
+}
+
+.thank-icon {
+    width: 65px;
+    height: 65px;
+    background: #f9818e;
+    color: white;
+    border-radius: 50%;
+    margin: 0 auto 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+}
+
+.thank-you p {
+    color: #9699ab;
+    line-height: 1.7;
+}
+
+@media (max-width: 650px) {
+    body {
+        display: block;
+        padding: 0;
+        background: #eef5ff;
+    }
+
+    .main-container {
+        flex-direction: column;
+        width: 100%;
+        min-height: 100vh;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: 180px;
+        border-radius: 0;
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        padding: 30px 15px;
+    }
+
+    .step {
+        margin: 0;
+    }
+
+    .step div {
+        display: none;
+    }
+
+    .form-container {
+        width: calc(100% - 30px);
+        margin: -65px auto 30px;
+        padding: 30px 22px;
+        background: white;
+        border-radius: 10px;
+        position: relative;
+    }
+
+    .form-content h1 {
+        font-size: 24px;
+    }
+
+    .plans {
+        grid-template-columns: 1fr;
+    }
+
+    .plan_card {
+        min-height: auto;
+        display: grid;
+        grid-template-columns: 45px 1fr;
+        align-items: center;
+    }
+
+    .plan-icon {
+        grid-row: span 3;
+    }
+
+    .plan_card h3 {
+        margin: 0 0 5px;
+    }
+
+    .yearly-benefit {
+        margin-top: 5px;
+    }
+
+    .addon_card {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .form-buttons {
+        gap: 10px;
+    }
+
+    .form-buttons button {
+        padding: 12px 14px;
+    }
 }
