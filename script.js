@@ -77,22 +77,43 @@ const addons = {
 // }
 
 
+// function showStep(stepNumber) {
+//     currentStep = stepNumber;
+
+//     // Hide all form sections
+//     steps.forEach((step) => {
+//         step.classList.remove("active-content");
+//     });
+
+//     // Show the selected form section
+//     const activeStep = document.getElementById(`step-${stepNumber}`);
+
+//     if (activeStep) {
+//         activeStep.classList.add("active-content");
+//     }
+
+//     // Update sidebar
+//     sidebarSteps.forEach((step) => {
+//         step.classList.toggle(
+//             "active",
+//             Number(step.dataset.step) === stepNumber
+//         );
+//     });
+// }
+
 function showStep(stepNumber) {
     currentStep = stepNumber;
 
-    // Hide all form sections
     steps.forEach((step) => {
         step.classList.remove("active-content");
     });
 
-    // Show the selected form section
     const activeStep = document.getElementById(`step-${stepNumber}`);
 
     if (activeStep) {
         activeStep.classList.add("active-content");
     }
 
-    // Update sidebar
     sidebarSteps.forEach((step) => {
         step.classList.toggle(
             "active",
@@ -100,6 +121,9 @@ function showStep(stepNumber) {
         );
     });
 }
+
+// Add this line
+showStep(1);
 
 
 // ----------------------------------
