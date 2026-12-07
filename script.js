@@ -49,6 +49,27 @@ const addons = {
 // 3. NAVIGATION BETWEEN STEPS
 // ----------------------------------
 
+// function showStep(stepNumber) {
+
+//     currentStep = stepNumber;
+
+//     steps.forEach((step) => {
+//         step.classList.remove("active-content");
+//     });
+
+//     document.getElementById(`step-${stepNumber}`)
+//         .classList.add("active-content");
+
+//     sidebarSteps.forEach((step) => {
+//         step.classList.remove("active");
+
+//         if (Number(step.dataset.step) === stepNumber) {
+//             step.classList.add("active");
+//         }
+//     });
+// }
+
+
 function showStep(stepNumber) {
 
     currentStep = stepNumber;
@@ -57,8 +78,13 @@ function showStep(stepNumber) {
         step.classList.remove("active-content");
     });
 
-    document.getElementById(`step-${stepNumber}`)
-        .classList.add("active-content");
+    const activeStep = document.getElementById(`step-${stepNumber}`);
+
+    activeStep.classList.add("active-content");
+
+    console.log("Current Step:", currentStep);
+    console.log("Active Step:", activeStep);
+    console.log("Display:", getComputedStyle(activeStep).display);
 
     sidebarSteps.forEach((step) => {
         step.classList.remove("active");
@@ -70,9 +96,7 @@ function showStep(stepNumber) {
 }
 
 
-// ----------------------------------
-// 4. STEP 1 VALIDATION
-// ----------------------------------
+
 
 function validatePersonalInfo() {
 
