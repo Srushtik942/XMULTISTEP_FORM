@@ -3,8 +3,11 @@
 // 1. SELECT HTML ELEMENTS
 // ----------------------------------
 
-const steps = document.querySelectorAll(".form-content");
-const sidebarSteps = document.querySelectorAll(".step");
+const steps = document.querySelectorAll(
+    ".form-container .form-content:not(.thank-you)"
+);
+
+const sidebarSteps = document.querySelectorAll(".sidebar .step");
 
 const nextButton = document.getElementById("next-button");
 const planNextButton = document.getElementById("plan-next-button");
@@ -22,14 +25,12 @@ const billingToggle = document.getElementById("billing-toggle");
 
 
 // ----------------------------------
-// 2. STORE USER SELECTIONS
+// 2. APPLICATION STATE
 // ----------------------------------
 
 let currentStep = 1;
-
 let selectedPlan = null;
 let selectedAddons = [];
-
 let isYearly = false;
 
 const plans = {
@@ -46,36 +47,41 @@ const addons = {
 
 
 // ----------------------------------
-// 3. NAVIGATION BETWEEN STEPS
+// 3. NAVIGATION
 // ----------------------------------
 
 function showStep(stepNumber) {
-
     currentStep = stepNumber;
 
+    // Hide all form steps
     steps.forEach((step) => {
         step.classList.remove("active-content");
     });
 
-    document.getElementById(`step-${stepNumber}`)
-        .classList.add("active-content");
+    // Show the requested form step
+    const activeStep = document.querySelector(
+        `.form-container .form-content#step-${stepNumber}`
+    );
 
+    if (activeStep) {
+        activeStep.classList.add("active-content");
+    }
+
+    // Update sidebar
     sidebarSteps.forEach((step) => {
-        step.classList.remove("active");
-
-        if (Number(step.dataset.step) === stepNumber) {
-            step.classList.add("active");
-        }
+        step.classList.toggle(
+            "active",
+            Number(step.dataset.step) === stepNumber
+        );
     });
 }
 
 
-
-
-
+// ----------------------------------
+// 4. STEP 1: PERSONAL INFORMATION
+// ----------------------------------
 
 function validatePersonalInfo() {
-
     const name = nameInput.value.trim();
     const email = emailInput.value.trim();
     const phone = phoneInput.value.trim();
@@ -95,7 +101,7 @@ function validatePersonalInfo() {
 
     let isValid = true;
 
-    if (name === "") {
+    if (!name) {
         nameError.textContent = "This field is required";
         nameInput.classList.add("invalid");
         isValid = false;
@@ -103,7 +109,7 @@ function validatePersonalInfo() {
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (email === "") {
+    if (!email) {
         emailError.textContent = "This field is required";
         emailInput.classList.add("invalid");
         isValid = false;
@@ -113,7 +119,7 @@ function validatePersonalInfo() {
         isValid = false;
     }
 
-    if (phone === "") {
+    if (!phone) {
         phoneError.textContent = "This field is required";
         phoneInput.classList.add("invalid");
         isValid = false;
@@ -122,46 +128,31 @@ function validatePersonalInfo() {
     return isValid;
 }
 
-
-// Next button on Step 1
-nextButton.addEventListener("click", function () {
-
+nextButton.addEventListener("click", () => {
     if (validatePersonalInfo()) {
         showStep(2);
     }
-
 });
 
 
 // ----------------------------------
-// 5. STEP 2 PLAN SELECTION
+// 5. STEP 2: PLAN SELECTION
 // ----------------------------------
 
 planCards.forEach((card) => {
-
-    card.addEventListener("click", function () {
-
-        // Remove selection from all cards
+    card.addEventListener("click", () => {
         planCards.forEach((plan) => {
             plan.classList.remove("selected");
         });
 
-        // Select clicked card
         card.classList.add("selected");
-
-        // Store selected plan
         selectedPlan = card.dataset.plan;
 
         document.getElementById("plan-error").textContent = "";
-
     });
 
-});
-
-
-// Select a plan using keyboard
-planCards.forEach((card) => {
-    card.addEventListener("keydown", function (event) {
+    // Keyboard accessibility
+    card.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             card.click();
@@ -169,43 +160,39 @@ planCards.forEach((card) => {
     });
 });
 
+planNextButton.addEventListener("click", () => {
+    if (!selectedPlan) {
+        document.getElementById("plan-error").textContent =
+            "Please select a plan";
+        return;
+    }
+
+    showStep(3);
+});
+
 
 // ----------------------------------
 // 6. MONTHLY / YEARLY BILLING
 // ----------------------------------
 
-billingToggle.addEventListener("change", function () {
-
-    isYearly = billingToggle.checked;
-
-    document.getElementById("monthly-label")
-        .classList.toggle("selected-label", !isYearly);
-
-    document.getElementById("yearly-label")
-        .classList.toggle("selected-label", isYearly);
-
+function updatePrices() {
     // Update plan prices
     planCards.forEach((card) => {
-
         const planName = card.dataset.plan;
+
         const price = isYearly
             ? plans[planName].yearly
             : plans[planName].monthly;
 
-        const priceText = isYearly
-            ? `$${price}/yr`
-            : `$${price}/mo`;
-
-        card.querySelector(".plan-price").textContent = priceText;
+        card.querySelector(".plan-price").textContent =
+            isYearly ? `$${price}/yr` : `$${price}/mo`;
 
         card.querySelector(".yearly-benefit").style.display =
             isYearly ? "block" : "none";
-
     });
 
     // Update add-on prices
     addonCards.forEach((card) => {
-
         const addonName = card.dataset.addon;
 
         const price = isYearly
@@ -214,102 +201,83 @@ billingToggle.addEventListener("change", function () {
 
         card.querySelector(".addon-price").textContent =
             isYearly ? `+$${price}/yr` : `+$${price}/mo`;
-
     });
+}
 
+billingToggle.addEventListener("change", () => {
+    isYearly = billingToggle.checked;
+
+    document.getElementById("monthly-label")
+        .classList.toggle("selected-label", !isYearly);
+
+    document.getElementById("yearly-label")
+        .classList.toggle("selected-label", isYearly);
+
+    updatePrices();
 });
 
 
-// Next button on Step 2
-planNextButton.addEventListener("click", function () {
+// ----------------------------------
+// 7. STEP 3: ADD-ON SELECTION
+// ----------------------------------
 
-    if (selectedPlan === null) {
-        document.getElementById("plan-error").textContent =
-            "Please select a plan";
-        return;
+function updateAddonSelection(card) {
+    const checkbox = card.querySelector(".addon-checkbox");
+    const addonName = card.dataset.addon;
+
+    card.classList.toggle("selected", checkbox.checked);
+
+    if (checkbox.checked) {
+        if (!selectedAddons.includes(addonName)) {
+            selectedAddons.push(addonName);
+        }
+    } else {
+        selectedAddons = selectedAddons.filter(
+            (addon) => addon !== addonName
+        );
     }
-
-    showStep(3);
-
-});
-
-
-// ----------------------------------
-// 7. STEP 3 ADD-ON SELECTION
-// ----------------------------------
+}
 
 addonCards.forEach((card) => {
-
     const checkbox = card.querySelector(".addon-checkbox");
 
-    // Clicking the card toggles its checkbox
-    card.addEventListener("click", function (event) {
-
+    // Clicking the card toggles the checkbox
+    card.addEventListener("click", (event) => {
         if (event.target !== checkbox) {
             checkbox.checked = !checkbox.checked;
+            updateAddonSelection(card);
         }
-
-        card.classList.toggle("selected", checkbox.checked);
-
-        const addonName = card.dataset.addon;
-
-        if (checkbox.checked) {
-
-            if (!selectedAddons.includes(addonName)) {
-                selectedAddons.push(addonName);
-            }
-
-        } else {
-
-            selectedAddons = selectedAddons.filter(
-                (addon) => addon !== addonName
-            );
-
-        }
-
     });
 
-    // Keep card appearance in sync with checkbox
-    checkbox.addEventListener("change", function () {
-
-        card.classList.toggle("selected", checkbox.checked);
-
-        const addonName = card.dataset.addon;
-
-        if (checkbox.checked) {
-
-            if (!selectedAddons.includes(addonName)) {
-                selectedAddons.push(addonName);
-            }
-
-        } else {
-
-            selectedAddons = selectedAddons.filter(
-                (addon) => addon !== addonName
-            );
-
-        }
-
+    // Clicking the actual checkbox
+    checkbox.addEventListener("change", () => {
+        updateAddonSelection(card);
     });
 
+    // Keyboard accessibility
+    card.addEventListener("keydown", (event) => {
+        if (
+            event.target === card &&
+            (event.key === "Enter" || event.key === " ")
+        ) {
+            event.preventDefault();
+            checkbox.checked = !checkbox.checked;
+            updateAddonSelection(card);
+        }
+    });
 });
 
-
-// Next button on Step 3
-addonNextButton.addEventListener("click", function () {
-
+addonNextButton.addEventListener("click", () => {
     displaySummary();
     showStep(4);
-
 });
 
 
 // ----------------------------------
-// 8. DISPLAY SUMMARY
+// 8. STEP 4: DISPLAY SUMMARY
 // ----------------------------------
 
 function displaySummary() {
-
     const planPrice = isYearly
         ? plans[selectedPlan].yearly
         : plans[selectedPlan].monthly;
@@ -330,7 +298,6 @@ function displaySummary() {
     let total = planPrice;
 
     selectedAddons.forEach((addonName) => {
-
         const addonPrice = isYearly
             ? addons[addonName].yearly
             : addons[addonName].monthly;
@@ -338,16 +305,16 @@ function displaySummary() {
         total += addonPrice;
 
         const addonElement = document.createElement("div");
-
         addonElement.classList.add("summary-addon");
 
-        addonElement.innerHTML = `
-            <span>${addonName}</span>
-            <strong>+$${addonPrice}${suffix}</strong>
-        `;
+        const addonLabel = document.createElement("span");
+        addonLabel.textContent = addonName;
 
+        const priceLabel = document.createElement("strong");
+        priceLabel.textContent = `+$${addonPrice}${suffix}`;
+
+        addonElement.append(addonLabel, priceLabel);
         summaryAddons.appendChild(addonElement);
-
     });
 
     document.getElementById("total-label").textContent =
@@ -355,7 +322,6 @@ function displaySummary() {
 
     document.getElementById("summary-total-price").textContent =
         `$${total}${suffix}`;
-
 }
 
 
@@ -366,36 +332,34 @@ function displaySummary() {
 const backButtons = document.querySelectorAll(".back-button");
 
 backButtons.forEach((button) => {
-
-    button.addEventListener("click", function () {
-
+    button.addEventListener("click", () => {
         showStep(currentStep - 1);
-
     });
-
 });
 
 
-document.getElementById("change-plan").addEventListener("click", function () {
-
+// Change plan from summary
+document.getElementById("change-plan").addEventListener("click", () => {
     showStep(2);
-
 });
 
 
+// ----------------------------------
+// 10. CONFIRMATION
+// ----------------------------------
 
-
-confirmButton.addEventListener("click", function () {
-
+confirmButton.addEventListener("click", () => {
+    // Hide all form steps
     steps.forEach((step) => {
         step.classList.remove("active-content");
     });
 
+    // Show thank-you screen
     document.getElementById("thank-you")
         .classList.add("active-content");
 
+    // Remove active sidebar indicators
     sidebarSteps.forEach((step) => {
         step.classList.remove("active");
     });
-
 });
