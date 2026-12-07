@@ -104,25 +104,42 @@ const addons = {
 function showStep(stepNumber) {
     currentStep = stepNumber;
 
+    // Hide all form sections
     steps.forEach((step) => {
         step.classList.remove("active-content");
     });
 
+    // Show the selected section
     const activeStep = document.getElementById(`step-${stepNumber}`);
 
     if (activeStep) {
         activeStep.classList.add("active-content");
     }
 
+    // Update sidebar
     sidebarSteps.forEach((step) => {
         step.classList.toggle(
             "active",
             Number(step.dataset.step) === stepNumber
         );
     });
+
+    // Dynamically assign next-button ID to the active step
+    const nextButtons = [
+        nextButton,
+        planNextButton,
+        addonNextButton
+    ];
+
+    nextButtons.forEach((button) => {
+        button.removeAttribute("id");
+    });
+
+    if (stepNumber >= 1 && stepNumber <= 3) {
+        nextButtons[stepNumber - 1].id = "next-button";
+    }
 }
 
-// Add this line
 showStep(1);
 
 
