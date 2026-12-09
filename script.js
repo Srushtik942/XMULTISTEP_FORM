@@ -127,7 +127,8 @@ function showStep(stepNumber) {
     const nextButtons = [
         nextButton,
         planNextButton,
-        addonNextButton
+        addonNextButton,
+        confirmButton
     ];
 
     nextButtons.forEach((button) => {
@@ -136,7 +137,7 @@ function showStep(stepNumber) {
         }
     });
 
-    if (stepNumber >= 1 && stepNumber <= 3) {
+    if (stepNumber >= 1 && stepNumber <= 4) {
         nextButtons[stepNumber - 1].id = "next-button";
     }
 }
