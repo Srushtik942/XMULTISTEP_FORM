@@ -109,7 +109,7 @@ function showStep(stepNumber) {
         step.classList.remove("active-content");
     });
 
-    // Show the selected section
+    // Show selected section
     const activeStep = document.getElementById(`step-${stepNumber}`);
 
     if (activeStep) {
@@ -124,7 +124,6 @@ function showStep(stepNumber) {
         );
     });
 
-    // Dynamically assign next-button ID to the active step
     const nextButtons = [
         nextButton,
         planNextButton,
@@ -132,7 +131,9 @@ function showStep(stepNumber) {
     ];
 
     nextButtons.forEach((button) => {
-        button.removeAttribute("id");
+        if (button) {
+            button.removeAttribute("id");
+        }
     });
 
     if (stepNumber >= 1 && stepNumber <= 3) {
