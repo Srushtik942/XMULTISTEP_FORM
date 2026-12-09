@@ -185,9 +185,16 @@ function validatePersonalInfo() {
         emailInput.classList.add("invalid");
         isValid = false;
     }
+    const phonePattern = /^\+?[0-9]{10,15}$/;
+    const normalizedPhone = phone.replace(/[\s-]/g, "");
 
     if (!phone) {
         phoneError.textContent = "This field is required";
+        phoneInput.classList.add("invalid");
+        isValid = false;
+    } else if (!phonePattern.test(normalizedPhone)) {
+        phoneError.textContent =
+            "Please enter a valid phone number";
         phoneInput.classList.add("invalid");
         isValid = false;
     }
